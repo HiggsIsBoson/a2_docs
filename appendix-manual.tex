@@ -1,0 +1,151 @@
+% ---------------------------------------------------------------
+% Appendix: 実験室マニュアル
+%   元ネタ: 課題演習A2 マニュアル (Google Document) + 2002年版テキスト
+% ---------------------------------------------------------------
+\section{実験室マニュアル: 装置の使い方とデータ取得}
+\label{app:manual}
+
+この付録は、A2 実験室（605 号室）にある装置の扱い方と、データ取得 PC の使い方をまとめた作業用のマニュアルである\cite{a2-manual-gdoc}。
+本文の各章で「何のために」やるかを説明しているので、ここでは「どうやるか」だけを書く。
+装置の配置やパスワードなどは年度によって変わるので、最新の情報は TA に確認すること。
+
+\subsection{NaI シンチレータと光電子増倍管}
+
+\begin{enumerate}
+  \renewcommand{\labelenumi}{（\arabic{enumi}）}
+  \item 高電圧用の赤い同軸ケーブル（SHV コネクタ）を PMT の HV 端子につなぎ、反対側を高電圧電源モジュールの背面に挿す。
+  \item 高電圧モジュールの電源を入れる（下部のつまみ）。
+  \item \texttt{Select} ボタンでチャンネルを選び、ダイヤルを回してゆっくり電圧を上げる。
+        古いタイプの PMT はおよそ 1200〜1300\,V、新しい浜松 R878 は 1250〜1500\,V が定格の目安である。
+        ホワイトボードに書かれた標準電圧も参考にする。
+  \item 終了時はこの逆の手順で、ゆっくり電圧を下げてから電源を切る。
+\end{enumerate}
+
+NaI(Tl) 結晶はアルミ容器に密封した上で PMT と接着したモジュールになっている。
+NaI は潮解性があるので、けっして PMT を外してみてはいけない\cite{a2text2002}。
+また、信号を見るときは本文（\ref{sec:prelim1}節）の通り 50\,$\Omega$ 終端を入れること。
+
+\subsection{放射線源}
+
+\begin{itemize}
+  \item 線源は 605 号室の保管庫に鍵をかけて保管している。保管庫の鍵の管理場所は TA・教員に確認すること（この資料には書かない）。
+  \item 使うたびに使用記録簿に記入する（線源名、日時、使用者）。
+  \item 長期間（本測定など）使い続ける場合は、使用申請の用紙を記入して実験場所に掲示しておく。
+  \item 線源は実験に必要な時間だけ出し、不必要に近づかない・持ち歩かない。終わったら必ず保管庫に戻す。
+\end{itemize}
+
+\subsection{NIM ビンとモジュール}
+
+NIM ビン（クレート）は上下二段ある。上段はファンのスイッチ（左下）と主電源（右側の取っ手付近）、
+下段は下部の電源スイッチ一つで操作する。モジュールの抜き差しは必ず電源を切ってから行う。
+
+NIM の論理信号は 50\,$\Omega$ 終端で「1」が $-0.8$\,V（$-16$\,mA）、「0」が 0\,V である\cite{a2text2002}
+（本実験室のモジュールの一部は LVDS 規格で、「0」が 0\,V、「1」が $-0.9$\,V の矩形波を出す）。
+実験室にある主なモジュールと役割を表\ref{tab:nim-modules}にまとめる。
+
+\begin{table}[H]
+  \centering
+  \caption{A2 実験室で使う主な NIM モジュール}
+  \label{tab:nim-modules}
+  \begin{tabular}{p{0.26\textwidth}p{0.66\textwidth}}
+    \hline
+    モジュール & 役割 \\
+    \hline
+    Discriminator（ディスクリ） & 生信号（10〜100\,mV 程度のアナログ波形）に閾値をかけ、超えたら決まった幅の論理信号を出す。閾値はネジで調整し、テスターでモニター端子の電圧を読んで確認する。\\
+    Amplifier & 入力信号を増幅する（$\times 2$ 程度）。生信号を入れてよい。プラシンの小さい信号に使う。\\
+    Divider（ディバイダ） & 入力信号を 2 つに分ける。振幅は半分になるが位相（タイミング）は保たれる。\\
+    Coincidence（コイン） & 複数の論理信号の AND を取る。トグルスイッチでどの入力を使うか選べる。\\
+    Fan-in/Fan-out（OR） & 論理信号の OR を取る、または 1 つの論理信号を複数に分配する。\\
+    Gate generator & 入力に応じて、設定した遅延（delay）の後に設定した幅（width）の論理信号を出す。粗調整はつまみ、微調整はドライバーで行う。\\
+    Clock generator & 幅と周期を設定できる矩形波を連続的に出す。回路のテストに使う。\\
+    Digital delay（105\,ns） & 論理信号を 105\,ns 遅らせる。複数個直列にして TDC 較正に使う。\\
+    Analog delay（最大 31\,ns、下段） & 任意の信号（アナログでも可）を 1\,ns 刻みで遅らせる。\\
+    ADC（CAMAC、REPIC RPC-022） & 電圧パルスを \texttt{GATE} 入力の矩形波の期間だけ積分してデジタル値にする。\\
+    TDC（CAMAC、REPIC RPC-060） & \texttt{START} 入力に信号が来てから、各チャンネル（0〜15）の \texttt{STOP} に信号が来るまでの時間を記録する。\\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsection{データ取得 PC の操作}
+
+データ取得は 605 号室の右端にある Linux 機で行う（CAMAC クレートコントローラとつながっている）。
+ユーザー名は \texttt{kuphys\_a2}、パスワードは TA に確認する。
+
+\subsubsection*{端末とディレクトリ}
+
+デスクトップの GNOME Terminal をダブルクリックすると端末が開く。最初はホームディレクトリ
+\texttt{/home/kuphys\_a2/} にいる。ディレクトリは Windows/macOS で言うフォルダのことである。
+
+\begin{itemize}
+  \item データ取得プログラムは \texttt{/home/kuphys\_a2/daq/} にある。
+  \item 年度ごとの作業ディレクトリ（例: \texttt{/home/kuphys\_a2/2026b/}）を作ってデータはそこに保存する。
+  \item 基本コマンド（\texttt{pwd}, \texttt{ls}, \texttt{cd}, \texttt{Tab} 補完, \texttt{↑} での履歴）は付録\ref{app:tutorial}を参照。
+  \item ファイルの編集は \texttt{emacs <ファイル名>}（GUI）または \texttt{emacs -nw <ファイル名>}（端末内）。
+        保存は \texttt{Ctrl-x Ctrl-s}、終了は \texttt{Ctrl-x Ctrl-c}。
+\end{itemize}
+
+\subsubsection*{ADC / TDC データの取得}
+
+\begin{verbatim}
+cd /home/kuphys_a2/daq/bin/
+./adc 1000 ../../2026b/test.dat     # 1000 イベント取得して test.dat に保存
+\end{verbatim}
+
+作業ディレクトリにいる場合は \texttt{../daq/bin/adc 1000 test.dat} でもよい。
+出力はテキストファイルで、1 行が 1 イベント、列が各チャンネルの値である（既定では ADC のチャンネル 3, 4）。
+TDC の場合は \texttt{adc} を \texttt{tdc} に読み替える。本測定では ADC と TDC を同時に読み出すプログラムを使う。
+
+読み出すチャンネルや総チャンネル数（\texttt{nCh}）を変えたいときは、ソースコード
+\texttt{daq/src/adc.cc} を編集し、\texttt{daq/} で \texttt{make} を実行してコンパイルし直す
+（\texttt{Makefile} がコンパイルの規則を決めており、\texttt{src/adc.cc} から \texttt{bin/adc} が作られる）。
+
+\subsubsection*{テキストファイルから ROOT ファイルへの変換}
+
+作業ディレクトリにある \texttt{makeTree.C} で、テキストファイルを TTree に変換する。
+データの列構成に合わせてブランチの宣言を書き換えておく。
+
+\begin{itemize}
+  \item ADC のみの例: \texttt{"a2/I:a3/I"}
+  \item ADC + TDC の例: \texttt{"a2/I:a3/I:t2/I:t3/I"}
+\end{itemize}
+
+\begin{verbatim}
+root 'makeTree.C("test")'    # test.dat -> test.root
+\end{verbatim}
+
+毎回同じ手順を打つのは面倒なので、取得から変換までをまとめたシェルスクリプト（例: \texttt{daq.sh}）を作って
+\texttt{. daq.sh} で実行するとよい。
+
+\subsubsection*{ファイルの転送}
+
+取ったデータを自分の PC で解析するには FileZilla などで転送する。
+Mac では端末から FileZilla を起動し、Quick connect にホスト名（データ取得 PC の IP アドレス）、ユーザー名 \texttt{kuphys\_a2}、パスワードを入れて接続する。
+下のパネルでファイルをドラッグすれば転送できる。IP アドレスとパスワードは TA に確認すること。
+Google Colab で解析する場合は、ROOT ファイルを Google Drive に置き、共有リンクに含まれる file ID を使って
+\texttt{!gdown <file ID>} でダウンロードする（ダウンロードしたファイルは \texttt{/content/} に置かれ、セッションが切れると消える）。
+
+\subsubsection*{ROOT でとりあえず中身を見る}
+
+\begin{verbatim}
+root test.root           # ROOT を起動してファイルを開く
+.ls                      # 中身を表示 ("tree" という TTree があるはず)
+tree->Print()            # ブランチの一覧
+tree->Draw("a1")         # a1 のヒストグラム
+tree->Draw("a1>>hist(100,100,2100)")   # ビン数 100, 範囲 100-2100 で描く
+tree->Draw("t1:a1", "", "colz")        # 2 次元 (縦軸 t1, 横軸 a1)
+.q                       # 終了
+\end{verbatim}
+
+データ取得中に分布を監視するには、\texttt{root draw\_ADC.cc} のようにスクリプトを実行してもよい。
+本格的な解析は付録\ref{app:tutorial}の PyROOT で行う。
+
+\subsection{トラブルシューティング}
+
+\begin{itemize}
+  \item \textbf{信号が見えない}: HV がかかっているか、ケーブルが抜けていないか、オシロのトリガー（極性・レベル）が合っているか、50\,$\Omega$ 終端の有無を確認する。
+  \item \textbf{計数率が異常に高い}: ディスクリの閾値が低すぎてノイズを拾っている。光漏れも疑う（部屋を暗くして変化を見る）。
+  \item \textbf{ADC の分布がペデスタルしかない}: ゲートが信号に被っていない。オシロでゲートとアナログ信号を同時に見て、遅延を調整する。
+  \item \textbf{TDC が全部オーバーフロー}: \texttt{STOP} が来ていない、または \texttt{START} より前に来ている。遅延の順序を確認する。
+  \item \textbf{ADC の値が時間とともにずれる}: PMT の温度ドリフトや HV の不安定。長時間測定では途中で較正データを取り直す。
+  \item \textbf{DAQ プログラムが止まる}: CAMAC クレートの電源、クレートコントローラとのケーブルを確認し、プログラムを再起動する。
+\end{itemize}
